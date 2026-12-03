@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterforge — Every Letter Burns</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <!-- HOW TO PLAY / COVER -->
+  <section id="screen-howto" class="screen">
+    <div class="brand"><div class="flame">🔥</div><h1>LETTERFORGE</h1><p class="tag">Every letter burns. Spend your tiles wisely.</p></div>
+    <div class="how-grid">
+      <div class="card">
+        <h2>⚒ THE TWIST</h2>
+        <p>Your letter tiles are <b>fuel, not reusable</b>. Forge a word and its tiles are <b>consumed forever</b> — they crack, glow and leave the rack. There is no refill. Every word you burn is a word you cannot build later.</p>
+        <h2>🎯 THE GOAL</h2>
+        <p>Hit the round's <b>score quota</b> before your rack runs out. 3 rounds, rising quotas. Leftover tiles become bonus points when you bank the round.</p>
+      </div>
+      <div class="card">
+        <h2>🕹 HOW TO PLAY</h2>
+        <ol>
+          <li><b>Click tiles</b> or <b>type letters</b> to build a word in the forge slot (3+ letters).</li>
+          <li>Press <b>ENTER / FORGE IT</b> to forge it. Valid word = points: letter values × length bonus.</li>
+          <li><b>Backspace</b> removes a letter. <b>Clear</b> returns all letters to the rack.</li>
+          <li>Bad word? You get told why: <i>not a word</i>, <i>too short</i>, or <i>letters not in rack</i>.</li>
+          <li>Press <b>BANK &amp; END ROUND</b> when done — leftovers pay +3 each.</li>
+        </ol>
+        <p class="long">Long words pay best: 5 letters ×1.5 &nbsp;•&nbsp; 6 letters ×2 &nbsp;•&nbsp; 7+ letters ×3</p>
+      </div>
+    </div>
+    <button id="btn-start" class="big-btn">▶ &nbsp;START FORGING — ROUND 1</button>
+    <p class="foot">Mouse + keyboard • 3 rounds • About 3 minutes • No two racks are alike</p>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="screen hidden">
+    <header class="hud">
+      <div class="hud-box"><span>ROUND</span><b id="hud-round">1 / 3</b></div>
+      <div class="hud-box"><span>SCORE</span><b id="hud-score">0</b></div>
+      <div class="hud-box quota"><span>QUOTA</span><b id="hud-quota">0</b><div class="bar"><div id="quota-fill"></div></div></div>
+      <div class="hud-box"><span>TILES LEFT</span><b id="hud-tiles">14</b></div>
+      <div class="hud-box"><span>WORDS FORGED</span><b id="hud-words">0</b></div>
+    </header>
+    <div id="banner" class="banner hidden"></div>
+    <div class="forge-zone">
+      <div class="forge-label">⚒ THE FORGE — your word</div>
+      <div id="forge-slot" class="forge-slot"><span class="placeholder">Click tiles or type to build a word…</span></div>
+      <div id="forge-preview" class="preview">Build a word of 3+ letters</div>
+      <div class="actions">
+        <button id="btn-forge" class="big-btn small">🔥 FORGE IT&nbsp; <small>(Enter)</small></button>
+        <button id="btn-clear" class="ghost-btn">↩ Clear <small>(Esc)</small></button>
+        <button id="btn-bank" class="ghost-btn amber">🏦 Bank &amp; End Round <small>(+3 per leftover tile)</small></button>
+      </div>
+    </div>
+    <div class="rack-zone">
+      <div class="rack-label">YOUR RACK — tiles burn when forged, they never come back</div>
+      <div id="rack" class="rack"></div>
+    </div>
+    <div class="log-zone">
+      <div class="rack-label">FORGED THIS ROUND</div>
+      <div id="log" class="log"><span class="log-empty">Nothing forged yet — your words will appear here with their points.</span></div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screen-final" class="screen hidden">
+    <div class="brand"><div class="flame">🏆</div><h1 id="final-title">FORGE COMPLETE</h1><p class="tag" id="final-rank">Rank: Master of the Forge</p></div>
+    <div class="final-card">
+      <div class="final-row"><span>Total score</span><b id="final-score">0</b></div>
+      <div class="final-row"><span>Words forged</span><b id="final-words">0</b></div>
+      <div class="final-row"><span>Best word</span><b id="final-best">—</b></div>
+      <div class="final-row"><span>Rounds cleared</span><b id="final-rounds">0 / 3</b></div>
+      <div id="final-list" class="final-list"></div>
+    </div>
+    <button id="btn-again" class="big-btn">↻ &nbsp;PLAY AGAIN</button>
+    <p class="foot">Quota met in a round = CLEARED ✓ &nbsp;•&nbsp; Missed quota still banks your points, but not the clear.</p>
+  </section>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
