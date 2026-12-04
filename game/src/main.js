@@ -42,7 +42,7 @@ document.getElementById('btn-again').addEventListener('click', ()=>{ const fresh
 // ---- Screenshot staging (?shot=cover|mid|forged|end) — real game states, played forward ----
 // A tiny solver used only to stage honest scenes: it finds real dictionary words
 // the current rack can build, longest first, exactly as a strong player would.
-import { WORDS } from './words-data.js';
+import { WORDS, isWord } from './words-data.js';
 function buildableWords(){
   const avail = {}; for(const t of game.rack){ if(!t.used) avail[t.ch]=(avail[t.ch]||0)+1; }
   const out = [];
@@ -58,10 +58,12 @@ function stage(name){
   if(name === 'cover' || !name){ showScreen('howto'); return; }
   showScreen('game');
   if(name === 'mid'){
-    const best = buildableWords()[0] || 'ore';
-    const half = best.slice(0, Math.max(3, Math.ceil(best.length*0.7)));
+    const cands = buildableWords();
+    const pair = cands.find(w => w.length>=4 && isWord(w.slice(0,-1)));
+    const best = pair || cands[0] || 'ore';
+    const half = pair ? best.slice(0,-1) : best.slice(0, Math.max(3, Math.ceil(best.length*0.7)));
     for(const ch of half){ const t = game.rack.find(t=>!t.used && t.ch===ch && !game.current.includes(t)); if(t) game.current.push(t); }
-    banner('info','Round 1 in progress — building "'+best.toUpperCase()+'" in the forge. Forged words burn their tiles forever.');
+    banner('info','Round 1 in progress — "'+half.toUpperCase()+'" is in the forge, one letter from "'+best.toUpperCase()+'". Forged words burn their tiles forever.');
     render(game, handlers);
   } else if(name === 'forged'){
     let done = 0;
@@ -81,5 +83,24 @@ function stage(name){
     showScreen('final');
   }
 }
+// ---- Drifting ember particles (atmosphere only, drawn on the fixed canvas) ----
+(function startEmbers(){
+  const cv = document.getElementById('embers'); if(!cv) return;
+  const ctx = cv.getContext('2d');
+  function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  const P = Array.from({length: 42}, ()=>({ x: Math.random(), y: Math.random(), r: .8+Math.random()*2.2, s: .0004+Math.random()*.0011, drift: (Math.random()-.5)*.0003, a: .25+Math.random()*.5 }));
+  (function tick(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of P){
+      p.y -= p.s; p.x += p.drift + Math.sin((p.y*14)+p.r)*.00012;
+      if(p.y < -0.02){ p.y = 1.02; p.x = Math.random(); }
+      ctx.beginPath(); ctx.arc(p.x*cv.width, p.y*cv.height, p.r, 0, 7);
+      ctx.fillStyle = 'rgba(255,'+(140+Math.floor(p.a*80))+',40,'+p.a+')'; ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+
 stage(params.get('shot'));
 if(!params.get('shot')) showScreen('howto');

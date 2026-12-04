@@ -1,6 +1,6 @@
 // render.js — one job: draw the state into the page (tiles, HUD, log, banners).
-import { LETTER_VALUES } from './words-data.js';
-import { QUOTAS } from './rack.js';
+import { LETTER_VALUES, isWord } from './words-data.js';
+import { QUOTAS, anyWordPossible } from './rack.js';
 import { scoreWord } from './scoring.js';
 const $ = id => document.getElementById(id);
 export function showScreen(name){
@@ -13,9 +13,16 @@ export function tileEl(tile, onClick){
   if(onClick) el.addEventListener('click', ()=>onClick(tile));
   return el;
 }
+let displayedScore = 0;
+export function countUpScore(target){
+  const el = $('hud-score'); const from = displayedScore; displayedScore = target;
+  if(from === target || target === 0){ el.textContent = target; return; }
+  const t0 = performance.now();
+  (function step(now){ const p = Math.min(1,(now-t0)/350); el.textContent = Math.round(from + (target-from)*p); if(p<1 && displayedScore===target) requestAnimationFrame(step); else el.textContent = target; })(t0);
+}
 export function render(game, handlers){
   $('hud-round').textContent = Math.min(game.round,3)+' / 3';
-  $('hud-score').textContent = game.totalScore;
+  countUpScore(game.totalScore);
   const quota = QUOTAS[Math.min(game.round,3)-1];
   $('hud-quota').textContent = game.roundScore+' / '+quota;
   $('quota-fill').style.width = Math.min(100, Math.round(game.roundScore/quota*100))+'%';
@@ -25,8 +32,17 @@ export function render(game, handlers){
   if(game.current.length===0){ slot.innerHTML='<span class="placeholder">Click tiles or type to build a word…</span>'; }
   else for(const t of game.current){ const el=tileEl(t, handlers.onForgeTile); el.classList.add('in-forge'); slot.appendChild(el); }
   const w = game.current.map(t=>t.ch).join('');
+  const slotEl = $('forge-slot');
+  slotEl.style.boxShadow = w.length===0 ? 'none' : '0 0 '+(10+w.length*7)+'px rgba(255,122,38,'+Math.min(.85,.25+w.length*.09)+'), inset 0 0 18px rgba(255,122,38,.25)';
   $('forge-preview').innerHTML = w.length===0 ? 'Build a word of 3+ letters' :
-    ('<b>'+w.toUpperCase()+'</b> — '+w.length+' letters'+(w.length>=3 ? ' • would score <b>'+scoreWord(w).total+' pts</b> (base '+scoreWord(w).base+' × '+scoreWord(w).mult+')' : ' • too short'));
+    w.length<3 ? ('<b>'+w.toUpperCase()+'</b> — '+w.length+' letters • too short, needs 3+') :
+    !isWord(w) ? ('<b>'+w.toUpperCase()+'</b> — '+w.length+' letters • ✖ not a word, the forge will reject it (0 pts)') :
+    ('<b>'+w.toUpperCase()+'</b> — '+w.length+' letters • would score <b>'+scoreWord(w).total+' pts</b> (base '+scoreWord(w).base+' × '+scoreWord(w).mult+')');
+  const hint = $('dead-hint');
+  const left = game.rack.filter(t=>!t.used).length;
+  if(left === 0){ hint.textContent = 'Rack empty — bank to finish the round.'; hint.classList.remove('hidden'); }
+  else if(!anyWordPossible(game.rack)){ hint.textContent = '🔥 No word left in this rack — bank your tiles for +'+(left*3)+' and move on.'; hint.classList.remove('hidden'); }
+  else hint.classList.add('hidden');
   const rack = $('rack'); rack.innerHTML='';
   for(const t of game.rack){ const el = tileEl(t, handlers.onRackTile); if(game.current.includes(t)) el.classList.add('inuse'); rack.appendChild(el); }
   const log = $('log'); log.innerHTML='';

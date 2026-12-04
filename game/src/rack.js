@@ -23,4 +23,16 @@ export function rackHasLetters(rack, word){
   for(const ch of word.toLowerCase()){ if(!avail[ch]) return false; avail[ch]--; }
   return true;
 }
+/** True when the rack's unused tiles can still form at least one dictionary word. */
+export function anyWordPossible(rack){
+  const avail = {};
+  for(const t of rack){ if(!t.used) avail[t.ch]=(avail[t.ch]||0)+1; }
+  for(const w of WORDS){
+    if(w.length < 3) continue;
+    const need = {}; let ok = true;
+    for(const ch of w){ need[ch]=(need[ch]||0)+1; if(need[ch] > (avail[ch]||0)){ ok=false; break; } }
+    if(ok) return true;
+  }
+  return false;
+}
 export { WORDS };
