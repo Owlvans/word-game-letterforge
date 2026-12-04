@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<canvas id="embers" aria-hidden="true"></canvas>
 <main id="app">
   <!-- HOW TO PLAY / COVER -->
   <section id="screen-howto" class="screen">
@@ -58,6 +59,7 @@
     <div class="rack-zone">
       <div class="rack-label">YOUR RACK — tiles burn when forged, they never come back</div>
       <div id="rack" class="rack"></div>
+      <div id="dead-hint" class="dead-hint hidden"></div>
     </div>
     <div class="log-zone">
       <div class="rack-label">FORGED THIS ROUND</div>
